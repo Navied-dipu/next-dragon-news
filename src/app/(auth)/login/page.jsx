@@ -1,7 +1,10 @@
 'use client'
+import { authClient } from '@/lib/auth-client';
 import Link from 'next/link';
-import React from 'react';
+import { useState } from 'react';
+
 import { useForm } from 'react-hook-form';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 const LoginPage = () => {
     const {
@@ -9,8 +12,22 @@ const LoginPage = () => {
         handleSubmit,
         formState: { errors },
     } = useForm()
-    const handleLogin = (data) => {
-        console.log(data)
+    const [isShowPassword, setIsShowPassword] = useState(false)
+    const handleLogin = async (data) => {
+        const { name, email, password, photoUrl } = data;
+        const { data: res, error } = await authClient.signIn.email({
+            email: email,
+            password: password,
+            rememberMe: true,
+            callbackURL: "/",
+        });
+        console.log(res, error)
+        if (error) {
+            alert(error.message)
+        }
+        if (res) {
+            alert("Login successful! ")
+        }
     }
 
     return (
@@ -22,8 +39,21 @@ const LoginPage = () => {
                         <form onSubmit={handleSubmit(handleLogin)} className="fieldset">
                             <label className="label">Email</label>
                             <input type="email" {...register("email")} className="input" placeholder="Email" />
-                            <label className="label">Password</label>
-                            <input type="password" {...register("password", { required: true })} className="input" placeholder="Password" />
+                            <div className="relative">
+                                <input
+                                    type={isShowPassword ? "text" : "password"}
+                                    {...register("password", { required: true })}
+                                    className="input w-full pr-10"
+                                    placeholder="Password"
+                                />
+
+                                <span
+                                    onClick={() => setIsShowPassword(!isShowPassword)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+                                >
+                                    {isShowPassword ? <FaEyeSlash /> : <FaEye />}
+                                </span>
+                            </div>
                             {errors.password && <span className='text-red-600'>This field is required</span>}
                             <div><a className="link link-hover">Forgot password?</a></div>
                             <button type="submit" className="btn btn-neutral mt-4">Login</button>

@@ -1,22 +1,39 @@
 'use client'
+import { authClient } from '@/lib/auth-client';
 import Link from 'next/link';
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 const RegisterPage = () => {
     const {
         register,
         handleSubmit,
         formState: { errors },
     } = useForm()
-    const handleRegister = (data) => {
-        console.log(data, "data")
+    const [isShowPassword, setIsShowPassword] = useState(false)
+    const handleRegister = async (data) => {
+        const { name, email, password, photoUrl } = data;
+        const { data: signUpData, error } = await authClient.signUp.email({
+            name: name,
+            email: email,
+            password: password,
+            image: photoUrl,
+            callbackURL: "/",
+        });
+        console.log(signUpData, error)
+        if (error) {
+            alert(error.message)
+        }
+        if (signUpData) {
+            alert("Registration successful! ")
+        }
     }
     return (
         <div className="hero bg-base-200 min-h-screen">
             <div className="hero-content flex-col">
                 <div className="card bg-base-100 w-full shrink-0 shadow-2xl">
                     <div className="card-body">
-                         <h2 className='text-xl font-bold'>Register Your Account</h2>
+                        <h2 className='text-xl font-bold'>Register Your Account</h2>
                         <form onSubmit={handleSubmit(handleRegister)} className="fieldset">
                             <label className="label">Name</label>
                             <input type="text" {...register("name")} className="input" placeholder="Name" />
@@ -26,8 +43,21 @@ const RegisterPage = () => {
                             <label className="label">Email</label>
                             <input type="email" {...register("email", { required: true })} className="input" placeholder="Email" />
                             {errors.email && <span className='text-red-600'>This field is required</span>}
-                            <label className="label">Password</label>
-                            <input type="password" {...register("password", { required: true })} className="input" placeholder="Password" />
+                            <div className="relative">
+                                <input
+                                    type={isShowPassword ? "text" : "password"}
+                                    {...register("password", { required: true })}
+                                    className="input w-full pr-10"
+                                    placeholder="Password"
+                                />
+
+                                <span
+                                    onClick={() => setIsShowPassword(!isShowPassword)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+                                >
+                                    {isShowPassword ? <FaEyeSlash /> : <FaEye />}
+                                </span>
+                            </div>
                             {errors.password && <span className='text-red-600'>This field is required</span>}
                             <div><a className="link link-hover">Forgot password?</a></div>
                             <button type="submit" className="btn btn-neutral mt-4">Register</button>
