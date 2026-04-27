@@ -20,7 +20,7 @@ const RegisterPage = () => {
             image: photoUrl,
             callbackURL: "/",
         });
-        console.log(signUpData, error)
+        // console.log(signUpData, error)
         if (error) {
             alert(error.message)
         }

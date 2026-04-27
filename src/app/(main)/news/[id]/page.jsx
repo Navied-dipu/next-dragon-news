@@ -11,7 +11,7 @@ export const generateMetadata = async ({ params }) => {
   const { id } = await params;
   console.log(id, "params");
   const news = await getNewsDetailsById(id);
-  console.log(news, "news");
+//   console.log(news, "news");
 
   return {
     title: news.title,
